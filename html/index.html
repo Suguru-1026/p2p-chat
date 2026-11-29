@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>P2P Chat</title>
+
+    <link
+        rel="stylesheet"
+        href="./style.css"
+    >
+</head>
+
+<body>
+
+    <div class="app">
+
+        <aside class="sidebar">
+
+            <h1>P2P CHAT</h1>
+
+            <section class="connection-panel">
+
+                <h3>My Peer ID</h3>
+
+                <code id="my-id">
+                    Connecting...
+                </code>
+
+                <h3>Peer ID of the other side</h3>
+
+                <input
+                    id="peer-id"
+                    type="text"
+                    placeholder="Peer ID of the other side"
+                >
+
+                <button
+                    id="connect"
+                    type="button"
+                >
+                    Connect
+                </button>
+
+                <button
+                    id="reconnect"
+                    type="button"
+                    class="secondary-button"
+                >
+                    Reconnect
+                </button>
+
+                <button
+                    id="disconnect"
+                    type="button"
+                    class="disconnect-button"
+                >
+                    Disconnect
+                </button>
+
+                <button
+                    id="cancel-transfer"
+                    type="button"
+                    class="cancel-button"
+                    hidden
+                >
+                    Stop sending
+                </button>
+
+                <p id="status" data-state="connecting">
+                    Connecting to PeerServer...
+                </p>
+
+            </section>
+
+        </aside>
+
+
+        <main class="chat">
+
+            <header class="chat-header">
+
+                <h2>Messages</h2>
+
+                <button
+                    id="debug-toggle"
+                    type="button"
+                >
+                    ⚙ Debug
+                </button>
+
+            </header>
+
+
+            <div
+                id="messages"
+                class="messages"
+            >
+                <!-- Messages are appended here -->
+            </div>
+
+
+            <div
+                id="transfer-progress"
+                class="transfer-progress"
+                hidden
+            >
+                <div class="transfer-progress-header">
+                    <span id="transfer-progress-label">Sending</span>
+                    <span id="transfer-progress-text">0%</span>
+                </div>
+                <div class="transfer-bar">
+                    <div
+                        id="transfer-progress-fill"
+                        class="transfer-bar-fill"
+                    ></div>
+                </div>
+            </div>
+
+            <div class="message-input">
+
+                <textarea
+                    id="message"
+                    rows="1"
+                    placeholder="Type a message (Shift+Enter for a new line)"
+                ></textarea>
+
+                <!-- File selection -->
+                <input
+                    id="file"
+                    type="file"
+                    hidden
+                >
+
+                <!-- Attachment button -->
+                <button
+                    id="attach"
+                    type="button"
+                >
+                    📎 Attach
+                </button>
+
+                <!-- Send button -->
+                <button
+                    id="send"
+                    type="button"
+                >
+                    Send
+                </button>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- ================================ -->
+    <!-- Debug panel -->
+    <!-- ================================ -->
+
+    <div
+        id="debug-panel"
+        class="debug-panel"
+        hidden
+    >
+
+        <div class="debug-header">
+
+            <h2>Debug</h2>
+
+            <button
+                id="debug-close"
+                type="button"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div class="debug-content">
+
+            <h3>Stability</h3>
+
+            <div class="debug-item">
+
+                <span>
+                    Overall stability
+                </span>
+
+                <span id="debug-overall-stability">
+                    ---
+                </span>
+
+            </div>
+
+            <div class="debug-item">
+
+                <span>
+                    ICE stability
+                </span>
+
+                <span id="debug-ice-stability">
+                    ---
+                </span>
+
+            </div>
+
+            <div class="debug-item">
+
+                <span>
+                    Route stability
+                </span>
+
+                <span id="debug-route-stability">
+                    ---
+                </span>
+
+            </div>
+
+            <h3>Transfer stats</h3>
+
+            <div class="debug-item">
+                <span>Total sent</span>
+                <span id="debug-total-sent">0 B</span>
+            </div>
+
+            <div class="debug-item">
+                <span>Total received</span>
+                <span id="debug-total-received">0 B</span>
+            </div>
+
+            <div class="debug-item">
+                <span>Last transfer</span>
+                <span id="debug-last-transfer">---</span>
+            </div>
+
+            <h3>PeerJS</h3>
+
+            <div class="debug-item">
+
+                <span>
+                    Peer status
+                </span>
+
+                <span id="debug-peer-status">
+                    ---
+                </span>
+
+            </div>
+
+
+            <div class="debug-item">
+
+                <span>
+                    Peer ID
+                </span>
+
+                <code id="debug-peer-id">
+                    ---
+                </code>
+
+            </div>
+
+
+            <h3>WebRTC / ICE</h3>
+
+            <div class="debug-item">
+
+                <span>
+                    ICE state
+                </span>
+
+                <span id="debug-ice-state">
+                    ---
+                </span>
+
+            </div>
+
+
+            <div class="debug-item">
+
+                <span>
+                    Connection state
+                </span>
+
+                <span id="debug-connection-state">
+                    ---
+                </span>
+
+            </div>
+
+
+            <h3>Connection candidates</h3>
+
+            <div class="debug-item">
+
+                <span>
+                    Host
+                </span>
+
+                <span id="debug-host">
+                    ---
+                </span>
+
+            </div>
+
+
+            <div class="debug-item">
+
+                <span>
+                    STUN / srflx
+                </span>
+
+                <span id="debug-srflx">
+                    ---
+                </span>
+
+            </div>
+
+
+            <div class="debug-item">
+
+                <span>
+                    TURN / relay
+                </span>
+
+                <span id="debug-relay">
+                    ---
+                </span>
+
+            </div>
+
+
+            <h3>Connection route</h3>
+
+            <div class="debug-item">
+
+                <span>
+                    Active route
+                </span>
+
+                <span id="debug-selected-route">
+                    ---
+                </span>
+
+            </div>
+
+
+            <div class="debug-item">
+
+                <span>
+                    Local
+                </span>
+
+                <span id="debug-local-candidate">
+                    ---
+                </span>
+
+            </div>
+
+
+            <div class="debug-item">
+
+                <span>
+                    Remote
+                </span>
+
+                <span id="debug-remote-candidate">
+                    ---
+                </span>
+
+            </div>
+
+
+            <h3>Connected peer</h3>
+
+            <div class="debug-item">
+
+                <span>
+                    Remote Peer ID
+                </span>
+
+                <code id="debug-remote-peer">
+                    ---
+                </code>
+
+            </div>
+
+
+            <div class="debug-detail-toggle-wrap">
+                <button
+                    id="debug-detail-toggle"
+                    type="button"
+                    class="debug-detail-toggle"
+                >
+                    Show details
+                </button>
+            </div>
+
+            <div
+                id="debug-detail-panel"
+                class="debug-detail-panel"
+                hidden
+            >
+                <h3>WebRTC details</h3>
+
+                <div class="debug-item">
+                <div class="debug-item">
+                    <span>RTT</span>
+                    <span id="debug-rtt">---</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Bytes sent</span>
+                    <span id="debug-bytes-sent">---</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Bytes received</span>
+                    <span id="debug-bytes-received">---</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Packet loss</span>
+                    <span id="debug-packets-lost">---</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Total sent</span>
+                    <span id="debug-total-sent">0 B</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Total received</span>
+                    <span id="debug-total-received">0 B</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Session volume</span>
+                    <span id="debug-session-bytes">0 B</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Transfer count</span>
+                    <span id="debug-transfer-count">0</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Failed retries</span>
+                    <span id="debug-failed-retries">0</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Average size</span>
+                    <span id="debug-average-transfer-size">0 B</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Last transfer</span>
+                    <span id="debug-last-transfer">---</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Last transfer size</span>
+                    <span id="debug-last-transfer-size">0 B</span>
+                </div>
+
+                <div class="debug-item">
+                    <span>Raw stats</span>
+                    <pre id="debug-raw-stats" class="debug-raw-stats">---</pre>
+                </div>
+            </div>
+
+            <h3>Tests</h3>
+
+            <div class="debug-item debug-test-actions">
+                <button id="debug-force-peer-failure" type="button" class="debug-detail-toggle">Break Peer</button>
+                <button id="debug-force-ice-failure" type="button" class="debug-detail-toggle">Break ICE</button>
+                <button id="debug-force-data-failure" type="button" class="debug-detail-toggle">Break Data</button>
+            </div>
+
+            <div class="debug-item debug-test-actions">
+                <button id="debug-force-transfer-corruption" type="button" class="debug-detail-toggle">Corrupt send</button>
+                <button id="debug-force-transfer-failure" type="button" class="debug-detail-toggle">Force send fail</button>
+                <button id="debug-clear-test-failure" type="button" class="debug-detail-toggle">Clear tests</button>
+            </div>
+
+            <h3>Internal log</h3>
+
+            <pre
+                id="debug-log"
+                class="debug-log"
+            >Startup complete.</pre>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================================ -->
+    <!-- JavaScript -->
+    <!-- ================================ -->
+
+    <script>
+        window.__p2pChatReportScriptError = function (name) {
+            const message = name + " failed to load";
+            if (!window.__p2pChatScriptErrorShown) {
+                alert(message);
+                window.__p2pChatScriptErrorShown = true;
+            }
+            console.error(message);
+        };
+    </script>
+
+    <script src="./main.js" onerror="window.__p2pChatReportScriptError('main.js')"></script>
+    <script src="./debug.js" onerror="window.__p2pChatReportScriptError('debug.js')"></script>
+    <script src="./protocol.js" onerror="window.__p2pChatReportScriptError('protocol.js')"></script>
+    <script src="./file-transfer.js" onerror="window.__p2pChatReportScriptError('file-transfer.js')"></script>
+    <script src="./chat.js" onerror="window.__p2pChatReportScriptError('chat.js')"></script>
+    <script src="./peer.js" onerror="window.__p2pChatReportScriptError('peer.js')"></script>
+
+</body>
+</html>
